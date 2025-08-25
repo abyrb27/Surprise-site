@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday 🎀</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="card">
+    <h1>🎂 Happy Birthday, Bestie 🎀</h1>
+    <p>Wishing you the cutest day ever 💕✨</p>
+    <button onclick="goToMenu()">Go to Menu</button>
+  </div>
+
+  <!-- Floating Hello Kitty bows -->
+  <img src="HelloKitty.png" class="bow" style="left:10%; animation-delay:0s;">
+  <img src="HelloKitty.png" class="bow" style="left:50%; animation-delay:2s;">
+  <img src="HelloKitty.png" class="bow" style="left:80%; animation-delay:4s;">
+
+  <!-- Background music -->
+  <audio id="bg-music" autoplay loop>
+    <source src="music/bgmusic.mp3" type="audio/mpeg">
+  </audio>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

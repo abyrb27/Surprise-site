@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧩 Puzzle 3x3</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: linear-gradient(135deg, #ffe6f2, #fff0f5);
+    min-height: 100vh;
+  }
+
+  h1 {
+    font-family: 'Great Vibes', cursive;
+    font-size: 3rem;
+    margin: 40px 0 20px;
+    color: #b30059;
+    text-shadow: 2px 2px 6px rgba(0,0,0,0.1);
+  }
+
+  #puzzle-container {
+    width: 300px;
+    height: 300px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 2px;
+    border: 4px solid #ff4d94;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    margin-bottom: 30px;
+    position: relative;
+  }
+
+  .piece {
+    background-image: url('photo.jpg'); /* mets ta photo ici */
+    background-size: 300px 300px;
+    border: 1px solid #fff;
+    cursor: grab;
+    transition: transform 0.2s;
+  }
+
+  .piece.dragging {
+    opacity: 0.6;
+    z-index: 10;
+  }
+
+  button {
+    padding: 14px 28px;
+    background: #ff4d94;
+    color: white;
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    font-weight: 600;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+    margin-bottom: 40px;
+  }
+
+  button:hover {
+    background: #e63e80;
+  }
+
+  #winMessage {
+    font-size: 1.5rem;
+    color: #b30059;
+    font-weight: 600;
+    display: none;
+    margin-bottom: 30px;
+  }
+</style>
+</head>
+<body>
+
+<h1>🧩 Puzzle 3x3</h1>
+<div id="puzzle-container"></div>
+<p id="winMessage">🎉 Bravo ! Tu as reconstitué le puzzle ! 💖</p>
+<button onclick="shufflePuzzle()">🔀 Mélanger</button>
+
+<script>
+const container = document.getElementById('puzzle-container');
+const winMessage = document.getElementById('winMessage');
+let pieces = [];
+const size = 3;
+
+// Créer les pièces du puzzle
+for(let row=0; row<size; row++){
+  for(let col=0; col<size; col++){
+    const piece = document.createElement('div');
+    piece.classList.add('piece');
+    piece.dataset.row = row;
+    piece.dataset.col = col;
+    piece.style.backgroundPosition = `-${col*100}px -${row*100}px`;
+    piece.draggable = true;
+    container.appendChild(piece);
+    pieces.push(piece);
+  }
+}
+
+// Mélanger le puzzle
+function shufflePuzzle() {
+  winMessage.style.display = 'none';
+  const shuffled = pieces.sort(() => 0.5 - Math.random());
+  shuffled.forEach(piece => container.appendChild(piece));
+}
+
+// Drag & Drop
+let dragged = null;
+
+container.addEventListener('dragstart', e => {
+  dragged = e.target;
+  e.target.classList.add('dragging');
+});
+
+container.addEventListener('dragend', e => {
+  e.target.classList.remove('dragging');
+  checkWin();
+});
+
+container.addEventListener('dragover', e => e.preventDefault());
+
+container.addEventListener('drop', e => {
+  e.preventDefault();
+  if(e.target.classList.contains('piece') && dragged !== e.target){
+    const nodes = Array.from(container.children);
+    const draggedIndex = nodes.indexOf(dragged);
+    const targetIndex = nodes.indexOf(e.target);
+    if(draggedIndex < targetIndex){
+      container.insertBefore(dragged, e.target.nextSibling);
+    } else {
+      container.insertBefore(dragged, e.target);
+    }
+  }
+});
+
+// Vérifier si le puzzle est complet
+function checkWin() {
+  const nodes = Array.from(container.children);
+  let correct = true;
+  nodes.forEach((node, index) => {
+    const row = Math.floor(index/size);
+    const col = index%size;
+    if(node.dataset.row != row || node.dataset.col != col){
+      correct = false;
+    }
+  });
+  if(correct){
+    winMessage.style.display = 'block';
+    // Confetti animation
+    confetti({
+      particleCount: 100,
+      spread: 70,
+      origin: { y: 0.6 }
+    });
+  }
+}
+
+// Confetti CDN
+const script = document.createElement('script');
+script.src = "https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js";
+document.body.appendChild(script);
+</script>
+
+</body>
+</html>
